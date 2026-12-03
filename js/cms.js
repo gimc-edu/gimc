@@ -22,7 +22,7 @@ async function apply(){
  }
  const edits=rows['page_edits:'+page]?.edits||[];
  for(const edit of edits){try{const el=document.querySelector(edit.selector);if(!el)continue;if(edit.type==='text')el.textContent=edit.value;else if(edit.type==='src')el.setAttribute('src',edit.value);else if(edit.type==='href')el.setAttribute('href',edit.value);else if(edit.type==='html')el.innerHTML=edit.value;}catch{}}
- if(page==='chairman.html'){
+ if(page==='about.html'){\n  const msg=rows.chairman_message?.text||'চেয়ারম্যান স্যারের বাণী Admin Panel থেকে যোগ করা হবে।';\n  const ex=document.getElementById('chairmanMessageExcerpt');if(ex)ex.textContent=msg.length>240?msg.slice(0,240)+'…':msg;\n  const full=document.getElementById('chairmanMessageFull');if(full)full.textContent=msg;\n  const photo=rows.chairman_photo?.url;const im=document.querySelector('.chairman-card .leader-photo-placeholder');if(im&&photo)im.src=photo;\n }\n if(page==='chairman.html'){
   const bio=rows.chairman_biography?.text||'চেয়ারম্যান স্যারের জীবনী Admin Panel থেকে যোগ করা হবে।';
   const msg=rows.chairman_message?.text||'চেয়ারম্যান স্যারের বাণী Admin Panel থেকে প্রকাশ করা হবে।';
   const photo=rows.chairman_photo?.url;
