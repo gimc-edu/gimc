@@ -2,7 +2,7 @@
 const cfg=window.GIMC_CONFIG||{};
 if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)return;
 const db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
-const page=location.pathname.split('/').pop()||'index.html';
+const page=location.pathname.split('/').pop()||'index.html';\nconst style=document.createElement('style');style.textContent='.gimc-hero-crest{display:block;width:104px;height:112px;margin:0 0 24px;transition:transform .3s}.gimc-hero-crest:hover{transform:translateY(-4px) scale(1.04)}.gimc-hero-crest img{width:100%;height:100%;object-fit:contain;background:#fff;border-radius:6px;padding:5px}.gimc-live-logo{width:54px;height:60px;object-fit:contain}';document.head.appendChild(style);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function apply(){
  const {data,error}=await db.from('site_content').select('content_key,content_value');
@@ -30,7 +30,7 @@ async function apply(){
   const b=document.getElementById('chairmanBio');if(b)b.textContent=bio;
   const im=document.getElementById('chairmanPhoto');if(im&&photo)im.src=photo;
  }
- if(page==='monogram.html'){
+ if(page==='music.html'&&rows.college_music?.tracks?.length){\n  const root=document.getElementById('musicList');if(root){rows.college_music.tracks.forEach((t,i)=>{const card=document.createElement('article');card.className='music-item';const h=document.createElement('h3');h.textContent=t.title||'কলেজ সংগীত';const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=t.url;audio.setAttribute('aria-label',t.title||'কলেজ সংগীত');card.append(h,audio);root.append(card)})}\n }\n if(page==='monogram.html'){
   const text=rows.college_monogram?.description||'কলেজের মনোগ্রামের বিস্তারিত তথ্য Admin Panel থেকে যোগ করা হবে।';
   const p=document.getElementById('monogramDescription');if(p)p.textContent=text;
   const im=document.getElementById('monogramImage');if(im&&monogram)im.src=monogram;
