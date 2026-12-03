@@ -186,7 +186,7 @@ async function addGalleryPhoto(){
 function bindEditing(){
  document.addEventListener('dblclick',e=>{
   if(!state.active||e.target.closest('#gimc-visual-toolbar,#gimc-ve-modal'))return;
-  const el=e.target.closest('h1,h2,h3,h4,h5,h6,p,li,figcaption,blockquote,td,th,label,small,b,strong,em,span,a,button');
+  const el=e.target.closest('h1,h2,h3,h4,h5,h6,p,li,figcaption,blockquote,td,th,label,small,b,strong,em,span,a,button')||(e.target.nodeType===1&&!e.target.children.length&&e.target.textContent.trim()?e.target:null);
   if(!el||el.closest('nav,script,style,input,textarea,select,footer .developer-credit'))return;
   if(el.closest('#gimc-visual-toolbar'))return;
   e.preventDefault();e.stopPropagation();
