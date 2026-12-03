@@ -287,6 +287,6 @@ using(bucket_id='gimc-hero' and private.is_super_admin());
 
 update storage.buckets set file_size_limit=26214400,
 allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif','image/avif','audio/mpeg','audio/wav','audio/ogg','video/mp4','video/webm','application/pdf']
-where id='gimc-hero';
+where id in ('gimc-hero','gimc-public');
 -- Super Admin role management is intentionally kept inside the private schema.
 -- Use private.set_staff_role('AUTH_USER_UUID','gallery_admin',null) only from trusted SQL Editor.
