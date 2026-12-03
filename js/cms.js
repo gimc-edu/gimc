@@ -4,6 +4,23 @@ if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY)return;
 const db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
 const page=location.pathname.split('/').pop()||'index.html';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderMonogramText(value){
+ const lines=String(value??'').replace(/\r/g,'').split('\n');
+ const out=[];let paragraph=[],list=[];
+ const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>');
+ const flushParagraph=()=>{if(paragraph.length){out.push('<p>'+paragraph.map(inline).join('<br>')+'</p>');paragraph=[]}};
+ const flushList=()=>{if(list.length){out.push('<ul>'+list.map(x=>'<li>'+inline(x)+'</li>').join('')+'</ul>');list=[]}};
+ for(const raw of lines){
+  const line=raw.trim();
+  if(!line){flushParagraph();flushList();continue}
+  const heading=line.match(/^#{1,6}\s+(.+)$/);
+  if(heading){flushParagraph();flushList();const level=Math.min((line.match(/^#+/)[0].length)+1,4);out.push('<h'+level+'>'+inline(heading[1])+'</h'+level+'>');continue}
+  const bullet=line.match(/^[-*+]\s+(.+)$/);
+  if(bullet){flushParagraph();list.push(bullet[1]);continue}
+  flushList();paragraph.push(line);
+ }
+ flushParagraph();flushList();return out.join('');
+}
 async function apply(){
  const {data,error}=await db.from('site_content').select('content_key,content_value');
  if(error){console.error('GIMC CMS read error:',error.message);return}
@@ -40,12 +57,13 @@ async function apply(){
   if(root){root.replaceChildren();rows.college_music.tracks.forEach(t=>{const card=document.createElement('article');card.className='music-item';const h=document.createElement('h3');h.textContent=t.title||'কলেজ সংগীত';const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=t.url;audio.setAttribute('aria-label',t.title||'কলেজ সংগীত');card.append(h,audio);root.append(card)})}
  }
  if(page==='monogram.html'){
-  const p=document.getElementById('monogramDescription');if(p)p.textContent=rows.college_monogram?.description||'কলেজের মনোগ্রামের বিস্তারিত তথ্য Admin Panel থেকে যোগ করা হবে।';
+  const p=document.getElementById('monogramDescription');
+  if(p)p.innerHTML=renderMonogramText(rows.college_monogram?.description||'কলেজের মনোগ্রামের বিস্তারিত তথ্য Admin Panel থেকে যোগ করা হবে।');
   const im=document.getElementById('monogramImage');if(im&&monogram)im.src=monogram;
  }
 }
 const style=document.createElement('style');
-style.textContent='.gimc-hero-crest{display:block;width:104px;height:112px;margin:0 0 24px;transition:transform .3s}.gimc-hero-crest:hover{transform:translateY(-4px) scale(1.04)}.gimc-hero-crest img{width:100%;height:100%;object-fit:contain;background:#fff;border-radius:6px;padding:5px}.gimc-live-logo{width:54px;height:60px;object-fit:contain}';
+style.textContent='.monogram-description h2,.monogram-description h3,.monogram-description h4{color:#155b43;font-weight:800;line-height:1.5;margin:22px 0 8px}.monogram-description h2{font-size:1.35rem}.monogram-description h3{font-size:1.12rem}.monogram-description p{margin:0 0 14px;line-height:1.9}.monogram-description strong{font-weight:800;color:#173d2d}.monogram-description ul{padding-left:24px;margin:8px 0 16px}.monogram-description li{margin:6px 0}.gimc-hero-crest{display:block;width:104px;height:112px;margin:0 0 24px;transition:transform .3s}.gimc-hero-crest:hover{transform:translateY(-4px) scale(1.04)}.gimc-hero-crest img{width:100%;height:100%;object-fit:contain;background:#fff;border-radius:6px;padding:5px}.gimc-live-logo{width:54px;height:60px;object-fit:contain}';
 document.head.appendChild(style);
 apply().catch(e=>console.error('GIMC CMS error:',e));
 })();
