@@ -154,9 +154,139 @@ insert into public.clubs(name,slug,description) values
 -- ONE-TIME BOOTSTRAP: create the Auth user first, then run as project owner:
 -- update public.profiles set role='super_admin',club_id=null where email='YOUR_ADMIN_EMAIL';
 -- Create a gallery-only administrator (Super Admin only):
--- select public.set_staff_role('AUTH_USER_UUID','gallery_admin',null);
+-- select private.set_staff_role('AUTH_USER_UUID','gallery_admin',null);
 -- Optional club administrator: select public.set_staff_role('AUTH_USER_UUID','club_admin','CLUB_UUID');
 -- Upgrade helpers for an existing earlier GIMC schema:
 alter table public.gallery add column if not exists taken_at date;
 alter table public.results_data add column if not exists ssc_gpa5_admitted integer;
 alter table public.results_data add column if not exists hsc_gpa5_count integer;
+
+
+-- SECURITY HARDENING (December 2026)
+-- Keep authorization helpers outside PostgREST's exposed public schema.
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon, authenticated;
+
+alter function public."current_role"() set schema private;
+alter function public.current_club_id() set schema private;
+alter function public.is_super_admin() set schema private;
+alter function public.is_gallery_manager() set schema private;
+alter function public.can_manage_club(uuid) set schema private;
+alter function public.handle_new_user() set schema private;
+alter function public.set_staff_role(uuid,text,uuid) set schema private;
+
+create or replace function private.current_role()
+returns text language sql stable security definer set search_path=''
+as $$ select role from public.profiles where id=(select auth.uid()) $$;
+create or replace function private.current_club_id()
+returns uuid language sql stable security definer set search_path=''
+as $$ select club_id from public.profiles where id=(select auth.uid()) $$;
+create or replace function private.is_super_admin()
+returns boolean language sql stable security definer set search_path=''
+as $$ select coalesce(private.current_role()='super_admin',false) $$;
+create or replace function private.is_gallery_manager()
+returns boolean language sql stable security definer set search_path=''
+as $$ select coalesce(private.current_role() in ('super_admin','gallery_admin'),false) $$;
+create or replace function private.can_manage_club(target uuid)
+returns boolean language sql stable security definer set search_path=''
+as $$ select private.is_super_admin() or (private.current_role()='club_admin' and target is not null and private.current_club_id()=target) $$;
+create or replace function private.handle_new_user()
+returns trigger language plpgsql security definer set search_path=''
+as $$
+begin
+ insert into public.profiles(id,email,full_name,role)
+ values(new.id,new.email,coalesce(new.raw_user_meta_data->>'full_name',''),'student')
+ on conflict(id) do nothing;
+ return new;
+end
+$$;
+create or replace function private.set_staff_role(target_user uuid,new_role text,target_club uuid default null)
+returns void language plpgsql security definer set search_path=''
+as $$
+begin
+ if not private.is_super_admin() then raise exception 'Super Admin permission required'; end if;
+ if new_role not in ('super_admin','gallery_admin','club_admin','student') then raise exception 'Invalid role'; end if;
+ if new_role='club_admin' and target_club is null then raise exception 'Club Admin must have a club'; end if;
+ update public.profiles set role=new_role,club_id=case when new_role='club_admin' then target_club else null end where id=target_user;
+ if not found then raise exception 'Profile not found'; end if;
+end
+$$;
+
+revoke all on all functions in schema private from public, anon, authenticated;
+grant execute on function private.current_role() to anon, authenticated;
+grant execute on function private.current_club_id() to anon, authenticated;
+grant execute on function private.is_super_admin() to anon, authenticated;
+grant execute on function private.is_gallery_manager() to anon, authenticated;
+grant execute on function private.can_manage_club(uuid) to anon, authenticated;
+alter default privileges in schema private revoke execute on functions from public;
+
+alter policy "profile self or super select" on public.profiles to authenticated;
+alter policy "profile self safe update" on public.profiles to authenticated;
+alter policy "super profile management" on public.profiles to authenticated;
+alter policy "super clubs manage" on public.clubs to authenticated;
+alter policy "super notices manage" on public.notices to authenticated;
+alter policy "event insert scoped" on public.events to authenticated;
+alter policy "event update scoped" on public.events to authenticated;
+alter policy "event delete scoped" on public.events to authenticated;
+alter policy "gallery manager insert" on public.gallery to authenticated;
+alter policy "gallery manager update" on public.gallery to authenticated;
+alter policy "gallery manager delete" on public.gallery to authenticated;
+alter policy "super site content manage" on public.site_content to authenticated;
+alter policy "super teachers manage" on public.teachers to authenticated;
+alter policy "super admin directory manage" on public.administration_members to authenticated;
+alter policy "super results manage" on public.results_data to authenticated;
+alter policy "super academic info manage" on public.academic_information to authenticated;
+alter policy "super admission info manage" on public.admission_information to authenticated;
+
+drop policy if exists "public read gallery media" on storage.objects;
+drop policy if exists "public read gimc media" on storage.objects;
+drop policy if exists "public read hero media" on storage.objects;
+create policy "public download gallery media only" on storage.objects for select to anon, authenticated
+using (bucket_id='gimc-gallery' and storage.allow_any_operation(array['object.get_authenticated_info','object.get_authenticated']));
+create policy "public download gimc media only" on storage.objects for select to anon, authenticated
+using (bucket_id='gimc-public' and storage.allow_any_operation(array['object.get_authenticated_info','object.get_authenticated']));
+create policy "public download hero media only" on storage.objects for select to anon, authenticated
+using (bucket_id='gimc-hero' and storage.allow_any_operation(array['object.get_authenticated_info','object.get_authenticated']));
+
+drop policy if exists "gallery managers upload" on storage.objects;
+drop policy if exists "gallery managers update" on storage.objects;
+drop policy if exists "gallery managers delete" on storage.objects;
+create policy "gallery managers upload" on storage.objects for insert to authenticated
+with check(bucket_id='gimc-gallery' and private.is_gallery_manager());
+create policy "gallery managers update" on storage.objects for update to authenticated
+using(bucket_id='gimc-gallery' and private.is_gallery_manager())
+with check(bucket_id='gimc-gallery' and private.is_gallery_manager());
+create policy "gallery managers delete" on storage.objects for delete to authenticated
+using(bucket_id='gimc-gallery' and private.is_gallery_manager());
+
+drop policy if exists "super admin upload media" on storage.objects;
+drop policy if exists "club admin upload own folder" on storage.objects;
+drop policy if exists "admins delete own media" on storage.objects;
+drop policy if exists "super update gimc media" on storage.objects;
+create policy "super admin upload media" on storage.objects for insert to authenticated
+with check(bucket_id='gimc-public' and private.is_super_admin());
+create policy "club admin upload own folder" on storage.objects for insert to authenticated
+with check(bucket_id='gimc-public' and private.current_role()='club_admin' and (storage.foldername(name))[1]=private.current_club_id()::text);
+create policy "admins delete own media" on storage.objects for delete to authenticated
+using(bucket_id='gimc-public' and (private.is_super_admin() or (private.current_role()='club_admin' and (storage.foldername(name))[1]=private.current_club_id()::text)));
+create policy "super update gimc media" on storage.objects for update to authenticated
+using(bucket_id='gimc-public' and private.is_super_admin())
+with check(bucket_id='gimc-public' and private.is_super_admin());
+
+drop policy if exists "super upload hero media" on storage.objects;
+drop policy if exists "super delete hero media" on storage.objects;
+drop policy if exists "super update hero media" on storage.objects;
+create policy "super upload hero media" on storage.objects for insert to authenticated
+with check(bucket_id='gimc-hero' and private.is_super_admin());
+create policy "super update hero media" on storage.objects for update to authenticated
+using(bucket_id='gimc-hero' and private.is_super_admin())
+with check(bucket_id='gimc-hero' and private.is_super_admin());
+create policy "super delete hero media" on storage.objects for delete to authenticated
+using(bucket_id='gimc-hero' and private.is_super_admin());
+
+update storage.buckets set file_size_limit=26214400,
+allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif','image/avif','audio/mpeg','audio/wav','audio/ogg','video/mp4','video/webm','application/pdf']
+where id='gimc-hero';
+-- Super Admin role management is intentionally kept inside the private schema.
+-- Use private.set_staff_role('AUTH_USER_UUID','gallery_admin',null) only from trusted SQL Editor.
