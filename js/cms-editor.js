@@ -6,7 +6,7 @@ async function saveSelected(type,value){if(!selected)return say('আগে Previ
 async function upload(file,folder){
  if(!user)throw Error('প্রথমে Admin হিসেবে Login করুন।');
  if(!file)throw Error('ফাইল নির্বাচন করুন।');
- if(!/^(image\\/|audio\\/|video\\/)/i.test(file.type))throw Error('শুধু ছবি, অডিও বা ভিডিও ফাইল আপলোড করা যাবে।');
+ if(!(file.type.startsWith('image/')||file.type.startsWith('audio/')||file.type.startsWith('video/')))throw Error('শুধু ছবি, অডিও বা ভিডিও ফাইল আপলোড করা যাবে।');
  const safeName=file.name.normalize('NFKD').replace(/[^a-z0-9._-]/gi,'_').slice(-90)||'upload';
  const path=folder+'/'+Date.now()+'-'+crypto.randomUUID()+'-'+safeName;
  const {data,error}=await db.storage.from('gimc-hero').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
