@@ -6,6 +6,32 @@ const page=location.pathname.split('/').pop()||'index.html';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state={user:null,active:true,texts:{},images:{},busy:false};
+const style=document.createElement('style');
+style.textContent=`
+#gimc-visual-toolbar{position:fixed;z-index:99990;top:10px;right:10px;left:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#123f31;color:#fff;border-radius:12px;box-shadow:0 8px 30px #0003;font:600 13px/1.4 system-ui,sans-serif}
+#gimc-visual-toolbar .gimc-ve-brand{font-weight:800;letter-spacing:.03em;margin-right:auto}
+#gimc-visual-toolbar button,#gimc-ve-modal button{border:0;border-radius:7px;padding:9px 12px;background:#fff;color:#164b38;font:inherit;cursor:pointer}
+#gimc-visual-toolbar #gimc-ve-logout{background:#fce9e7;color:#8a241c}
+#gimc-visual-toolbar #gimc-ve-status{width:100%;font-weight:400;color:#e5f3e9}
+body.gimc-editing{padding-top:66px}
+body.gimc-editing [contenteditable=true]{outline:2px dashed #c08a21!important;background:#fff8df!important;cursor:text}
+body.gimc-editing img{cursor:pointer}
+.gimc-image-empty{object-fit:contain!important;background:#eef2ee!important;min-height:90px}
+#gimc-ve-modal{position:fixed;inset:0;z-index:99999;display:none;place-items:center;background:#081b14a8;padding:18px}
+#gimc-ve-modal.open{display:grid}
+#gimc-ve-modal .gimc-ve-dialog{position:relative;width:min(460px,100%);background:#fff;border-radius:14px;padding:24px;box-shadow:0 20px 70px #0004}
+#gimc-ve-modal h2{margin:0 35px 8px 0;color:#155b43;font-size:21px}
+#gimc-ve-modal p{line-height:1.6;color:#56665c}
+#gimc-ve-modal input{display:block;width:100%;margin:18px 0;padding:10px;border:1px solid #d6e0d8;border-radius:8px}
+#gimc-ve-modal .gimc-ve-actions{display:flex;flex-wrap:wrap;gap:8px}
+#gimc-ve-modal button{background:#155b43;color:#fff}
+#gimc-ve-modal button.danger{background:#a52b24}
+#gimc-ve-modal .gimc-ve-close{position:absolute;right:12px;top:12px;background:#edf2ee;color:#203c30;font-size:22px;padding:3px 10px}
+#gimc-ve-modal-status{min-height:22px;margin-bottom:0}
+@media(max-width:560px){#gimc-visual-toolbar{top:5px;left:5px;right:5px;padding:8px}#gimc-visual-toolbar .gimc-ve-brand{width:100%}body.gimc-editing{padding-top:116px}}
+`;
+document.head.append(style);
+
 const key='visual_page:'+page;
 const placeholder='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><rect width="640" height="420" fill="#eef2ee"/><path d="M250 245l55-65 50 55 45-45 70 55" fill="none" stroke="#9aaba0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="250" cy="130" r="25" fill="#c3cec6"/><text x="320" y="330" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#607268">ছবি নেই</text></svg>');
 function cssPath(el){
@@ -97,6 +123,7 @@ async function replaceImage(){
  try{
   $('#gimc-ve-modal-status').textContent='আপলোড হচ্ছে…';
   if(id){
+   if(!file)throw new Error('প্রথমে নতুন ছবি নির্বাচন করুন।');
    if(file.size>4*1024*1024)throw new Error('গ্যালারি ছবির সর্বোচ্চ আকার ৪ MB।');
    const {url,path}=await upload(file,'gimc-gallery','visual-admin',4*1024*1024);
    const old=card.dataset.image||selectedImage.src;
