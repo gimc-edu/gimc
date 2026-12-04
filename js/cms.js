@@ -54,7 +54,7 @@ async function apply(){
  }
  if(page==='music.html'&&rows.college_music?.tracks?.length){
   const root=document.getElementById('musicList');
-  if(root){root.replaceChildren();rows.college_music.tracks.forEach(t=>{const card=document.createElement('article');card.className='music-item';const h=document.createElement('h3');h.textContent=t.title||'কলেজ সংগীত';const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=t.url;audio.setAttribute('aria-label',t.title||'কলেজ সংগীত');card.append(h,audio);root.append(card)})}
+  if(root){root.replaceChildren();rows.college_music.tracks.forEach(t=>{const card=document.createElement('article');card.className='music-item';const h=document.createElement('h3');h.textContent=t.title||'কলেজ সংগীত';const desc=document.createElement('p');desc.textContent=t.description||'';const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=t.url;audio.setAttribute('aria-label',t.title||'কলেজ সংগীত');card.append(h,desc,audio);if(t.lyrics){const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='লিরিক্স দেখুন';const lyrics=document.createElement('pre');lyrics.textContent=t.lyrics;details.append(summary,lyrics);card.append(details)}root.append(card)})}
  }
  if(page==='monogram.html'){
   const p=document.getElementById('monogramDescription');
