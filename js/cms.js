@@ -39,23 +39,6 @@ async function apply(){
  }
  const edits=rows['page_edits:'+page]?.edits||[];
  for(const edit of edits){try{const el=document.querySelector(edit.selector);if(!el)continue;if(edit.type==='text')el.textContent=edit.value;else if(['src','href'].includes(edit.type))el.setAttribute(edit.type,edit.value);}catch(e){console.warn('CMS edit skipped',e)}}
- if(page==='about.html'){
-  const msg=rows.chairman_message?.text||'চেয়ারম্যান স্যারের বাণী Admin Panel থেকে যোগ করা হবে।';
-  const ex=document.getElementById('chairmanMessageExcerpt');if(ex)ex.textContent=msg.length>240?msg.slice(0,240)+'…':msg;
-  const full=document.getElementById('chairmanMessageFull');if(full)full.textContent=msg;
-  const photo=rows.chairman_photo?.url;
-  const im=document.querySelector('.chairman-card img, .chairman-card .leader-photo-placeholder');
-  if(im&&photo){if(im.tagName==='IMG')im.src=photo;else{const image=document.createElement('img');image.src=photo;image.alt='চেয়ারম্যান';image.className='leader-photo-placeholder';im.replaceWith(image)}}
- }
- if(page==='chairman.html'){
-  const bio=rows.chairman_biography?.text||'চেয়ারম্যান স্যারের জীবনী Admin Panel থেকে যোগ করা হবে।';
-  const b=document.getElementById('chairmanBio');if(b)b.textContent=bio;
-  const photo=rows.chairman_photo?.url;const im=document.getElementById('chairmanPhoto');if(im&&photo)im.src=photo;
- }
- if(page==='music.html'&&rows.college_music?.tracks?.length){
-  const root=document.getElementById('musicList');
-  if(root){root.replaceChildren();rows.college_music.tracks.forEach(t=>{const card=document.createElement('article');card.className='music-item';const h=document.createElement('h3');h.textContent=t.title||'কলেজ সংগীত';const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=t.url;audio.setAttribute('aria-label',t.title||'কলেজ সংগীত');card.append(h,audio);root.append(card)})}
- }
  if(page==='monogram.html'){
   const p=document.getElementById('monogramDescription');
   if(p)p.innerHTML=renderMonogramText(rows.college_monogram?.description||'কলেজের মনোগ্রামের বিস্তারিত তথ্য Admin Panel থেকে যোগ করা হবে।');

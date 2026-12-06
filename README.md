@@ -61,3 +61,6 @@ See `TESTING_REPORT.md`. Static implementation and local checks are included, bu
 
 ### হোমপেজের চলমান নোটিশ বার
 Super Admin পোর্টালের “হোমপেজের চলমান নোটিশ বার” অংশ থেকে শিরোনাম ও চলমান লেখা সম্পাদনা করুন। ডিফল্ট লেখা “কলেজ নোটিশ”। ডেটা `site_content` টেবিলের `home_ticker` কী-তে সংরক্ষিত হয়।
+
+## Feature update (Dec 2026)
+Hero slideshow with per-device crop, chairman/principal profile pages, Excel staff import, memory/facility cards with date sort, and managed college music. Run `supabase/features.sql` once, then see `FEATURES-GUIDE-BN.md`.
