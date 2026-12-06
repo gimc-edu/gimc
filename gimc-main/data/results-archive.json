@@ -1,0 +1,26 @@
+{
+  "source": "https://mail.gimc.edu.bd/results-list.php?menu_name=board_exam_result",
+  "source_type": "public_archive_listing",
+  "retrieved_on": "2026-12-02",
+  "verification_status": "unverified_listing_only",
+  "note": "The public listing exposes titles and publication dates, but detailed PDF figures were not verified. Do not invent pass rates, GPA-5 counts, or student totals.",
+  "records": [
+    {"exam_type":"Board Exam","exam_year":2024,"title":"GIMC Board Result Summary 2024","published_at":"2024-11-10","document_url":null,"verified":false},
+    {"exam_type":"Board Exam","exam_year":2023,"title":"GIMC Board Result Summary 2023","published_at":"2024-05-21","document_url":null,"verified":false},
+    {"exam_type":"Board Exam","exam_year":2022,"title":"GIMC Board Result Summary 2022","published_at":"2024-05-21","document_url":null,"verified":false},
+    {"exam_type":"Board Exam","exam_year":2021,"title":"GIMC Board Result Summary 2021","published_at":"2022-02-13","document_url":null,"verified":false}
+  ],
+  "academic_exam_examples": [
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test Hum-B","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test Hum-A","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test B.Std-A","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test B.Std-C","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test B.Std-B","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test S5","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test S4","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test S3","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test S2","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test S1","published_at":"2024-06-23","document_url":null,"verified":false},
+    {"exam_type":"Academic Exam","exam_year":2024,"title":"Progress report of HSC Examinee'24 of Final Model Test","published_at":"2024-06-23","document_url":null,"verified":false}
+  ]
+}
