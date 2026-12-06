@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /gimc-portal-9c41e7.html
-Sitemap: https://gimc.edu.bd/sitemap.xml
