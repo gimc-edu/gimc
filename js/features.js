@@ -251,7 +251,7 @@ function openHeroEditor(){
 /* ═════════════════════ 2. CHAIRMAN / PRINCIPAL ═════════════════════ */
 const LEADERS={
  chairman:{key:'leader_chairman',page:'chairman.html',name:'বীর মুক্তিযোদ্ধা মুহাম্মদ গিয়াসউদ্দিন',role:'প্রতিষ্ঠাতা ও চেয়ারম্যান',eyebrow:'প্রতিষ্ঠাতা ও চেয়ারম্যানের বাণী',bio:'',msg:''},
- principal:{key:'leader_principal',page:'principal.html',name:'মীর মোহাম্মদ মোসাদ্দেক হোসেন',role:'অধ্যক্ষ',eyebrow:'অধ্যক্ষের বাণী',bio:'',msg:PRINCIPAL_MSG}
+ principal:{key:'leader_principal',page:'principal.html',name:'মীর মোহাম্মদ মোসাদ্দেক হোসেন',role:'উপাধ্যক্ষ',eyebrow:'উপাধ্যক্ষের বাণী',bio:'',msg:PRINCIPAL_MSG}
 };
 let leaderData={};
 function leaderOf(role,c){
@@ -261,7 +261,7 @@ function leaderOf(role,c){
   name:v.name||L.name,
   photo:v.photo?.url||legacy.photo||'',crop:v.photo?.crop||{},
   bio:v.bio??legacy.bio??L.bio,message:v.message??legacy.msg??L.msg,
-  gallery:Array.isArray(v.gallery)?v.gallery:[]};
+  gallery:Array.isArray(v.gallery)?v.gallery:[],showCard:v.showCard!==false,showMessage:v.showMessage!==false,showBio:v.showBio!==false};
 }
 const excerpt=(t,n=260)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=n)return t;const cut=t.slice(0,n),sp=cut.lastIndexOf(' ');return (sp>n*.6?cut.slice(0,sp):cut)+'…'};
 function messageBlock(l,empty){
@@ -277,16 +277,16 @@ document.addEventListener('click',e=>{
  if(!open)box.scrollIntoView({block:'nearest',behavior:'smooth'});
 });
 function leaderCard(l){
+ if(!l.showCard)return '';
  const photo=l.photo?cimg(l.photo,l.crop,l.name):`<span class="cimg"><img src="${PLACEHOLDER}" alt="${esc(l.name)}" style="object-fit:cover"></span>`;
- return `<article class="message-card leader-card" data-role="${l.role}"><a class="leader-photo" href="${l.page}" aria-label="${esc(l.name)} — জীবনবৃত্তান্ত">${photo}</a><div><p class="eyebrow">${esc(l.eyebrow)}</p><h3><a href="${l.page}">${esc(l.name)}</a></h3>${messageBlock(l,'বাণী শীঘ্রই যুক্ত করা হবে।')}<p class="message-admin-note">সম্পূর্ণ জীবনবৃত্তান্ত পড়তে নামে বা ছবিতে ক্লিক করুন।</p>${admin?`<button type="button" class="gx-edit-btn" data-edit-leader="${l.role}">✎ সম্পাদনা</button>`:''}</div></article>`;
+ const portrait=l.showBio?`<a class="leader-photo" href="${l.page}" aria-label="${esc(l.name)} — জীবনবৃত্তান্ত">${photo}</a>`:`<div class="leader-photo">${photo}</div>`;
+ const name=l.showBio?`<a href="${l.page}">${esc(l.name)}</a>`:esc(l.name);
+ return `<article class="message-card leader-card" data-role="${l.role}">${portrait}<div><p class="eyebrow">${esc(l.eyebrow)}</p><h3>${name}</h3>${l.showMessage?messageBlock(l,'বাণী শীঘ্রই যুক্ত করা হবে।'):''}${l.showBio?'<p class="message-admin-note">সম্পূর্ণ জীবনবৃত্তান্ত পড়তে নামে বা ছবিতে ক্লিক করুন।</p>':''}${admin?`<button type="button" class="gx-edit-btn" data-edit-leader="${l.role}">✎ সম্পাদনা</button>`:''}</div></article>`;
 }
 function leaderProfile(l){
  const photo=l.photo?cimg(l.photo,l.crop,l.name):`<span class="cimg"><img src="${PLACEHOLDER}" alt="${esc(l.name)}" style="object-fit:cover"></span>`;
- const gal=l.gallery.length?`<h2>ছবির সংগ্রহ</h2><div class="leader-gallery">${l.gallery.map((g,i)=>`<button type="button" class="leader-gimg" data-lg="${i}" aria-label="ছবি ${i+1} বড় করুন">${cimg(g.url,g.crop,g.caption||l.name)}</button>`).join('')}</div>`:'';
  return `<div class="leader-top"><div class="leader-big">${photo}</div><div><p class="eyebrow">${esc(l.roleLabel)}</p><h1>${esc(l.name)}</h1>${admin?`<button type="button" class="gx-edit-btn" data-edit-leader="${l.role}">✎ প্রোফাইল সম্পাদনা</button>`:''}</div></div>
- <article class="content-block"><h2>জীবন বৃত্তান্ত</h2>${l.bio?paras(l.bio):'<p class="muted">জীবনবৃত্তান্ত শীঘ্রই যুক্ত করা হবে।</p>'}</article>
- <article class="content-block"><h2>বাণী</h2>${messageBlock(l,'বাণী শীঘ্রই যুক্ত করা হবে।')}</article>
- <article class="content-block">${gal}</article>`;
+ ${l.showBio?`<article class="content-block"><h2>জীবন বৃত্তান্ত</h2>${l.bio?paras(l.bio):'<p class="muted">জীবনবৃত্তান্ত শীঘ্রই যুক্ত করা হবে।</p>'}</article>`:''}`;
 }
 async function initLeaders(){
  const cards=$('#leaderCards'),prof=$('#leaderProfile');if(!cards&&!prof)return;
@@ -314,10 +314,10 @@ function openLeaderEditor(role,c,redraw){
    <div class="gx-col"><button type="button" class="gx-btn" data-photo>${l.photo?'ছবি পরিবর্তন':'ছবি আপলোড'}</button>${l.photo?'<button type="button" class="gx-btn" data-recrop>Crop/Position বদলান</button><button type="button" class="gx-btn danger" data-photodel>ছবি মুছুন</button>':''}</div></div></div>
   <label class="gx-field">জীবন বৃত্তান্ত (ফাঁকা লাইন দিয়ে অনুচ্ছেদ আলাদা করুন)<textarea data-f="bio" rows="8">${esc(l.bio)}</textarea></label>
   <label class="gx-field">বাণী / বক্তব্য (সম্পূর্ণ) — সংক্ষিপ্ত অংশ স্বয়ংক্রিয়ভাবে তৈরি হবে<textarea data-f="message" rows="10">${esc(l.message)}</textarea></label>
-  <div class="gx-field"><span>ছবির সংগ্রহ (একাধিক ছবি)</span><div class="gx-gal">${l.gallery.map((g,i)=>`<div class="gx-gitem"><div class="gx-thumb" style="aspect-ratio:1">${cimg(g.url,g.crop,'')}</div><button type="button" class="gx-btn" data-gcrop="${i}">Crop</button><button type="button" class="gx-btn danger" data-gdel="${i}">মুছুন</button></div>`).join('')}</div><button type="button" class="gx-btn" data-gadd>＋ আরও ছবি যোগ করুন</button></div>`;
+  <div class="gx-field gx-visibility"><span>পাবলিক সাইটে প্রদর্শন</span><label><input type="checkbox" data-f="showCard" ${l.showCard?'checked':''}> পরিচিতি পেজে এই প্রোফাইল কার্ড দেখান</label><label><input type="checkbox" data-f="showMessage" ${l.showMessage?'checked':''}> বার্তা / বক্তব্য দেখান</label><label><input type="checkbox" data-f="showBio" ${l.showBio?'checked':''}> নামে ক্লিক করলে জীবনবৃত্তান্ত দেখান</label></div>`;
   d.body.scrollTop=st;
  };
- const sync=()=>{$$('[data-f]',d.body).forEach(i=>{l[i.dataset.f]=i.value})};
+ const sync=()=>{$$('[data-f]',d.body).forEach(i=>{l[i.dataset.f]=i.type==='checkbox'?i.checked:i.value})};
  d.body.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t||busy)return;sync();
   try{
@@ -336,7 +336,7 @@ function openLeaderEditor(role,c,redraw){
  d.$('[data-save]').onclick=async e=>{
   if(busy)return;sync();lockBtn(e.target,true);d.status('সংরক্ষণ হচ্ছে…');
   try{
-   const val={name:l.name.trim()||L.name,photo:l.photo?{url:l.photo,crop:l.crop}:null,bio:l.bio,message:l.message,gallery:l.gallery};
+   const val={name:l.name.trim()||L.name,photo:l.photo?{url:l.photo,crop:l.crop}:null,bio:l.bio,message:l.message,gallery:l.gallery,showCard:l.showCard,showMessage:l.showMessage,showBio:l.showBio};
    await setContent(L.key,val);
    const keep=new Set([l.photo,...l.gallery.map(g=>g.url)]);await removeFiles(toDelete.filter(u=>!keep.has(u)));
    c[L.key]=val;redraw();d.status('সংরক্ষিত হয়েছে।');setTimeout(()=>d.close(),350);
@@ -346,8 +346,8 @@ function openLeaderEditor(role,c,redraw){
 }
 
 /* ═════════════════════ 3. ADMINISTRATION & TEACHERS ═════════════════════ */
-const CATS={managing:'পরিচালনা পর্ষদ',governing:'গভর্নিং বডি',advisory:'উপদেষ্টা কমিটি',teacher:'শিক্ষকবৃন্দ',staff:'কর্মচারীবৃন্দ',flowchart:'প্রশাসনিক ফ্লোচার্ট'};
-const NO_PHOTO_CATS=new Set(['managing','governing','advisory']); // photo is optional and not forced for committees
+const CATS={managing:'পরিচালনা পর্ষদ',governing:'গভর্নিং বডি',advisory:'উপদেষ্টা কমিটি',patron:'পৃষ্ঠপোষক কমিটি',teacher:'শিক্ষকবৃন্দ',staff:'কর্মচারীবৃন্দ',flowchart:'প্রশাসনিক ফ্লোচার্ট'};
+const NO_PHOTO_CATS=new Set(['managing','governing','advisory','patron']); // photo is optional and not forced for committees
 const staff={rows:[],q:''};
 const initial=n=>[...String(n||'?').trim()][0]||'?';
 function personCard(p){
@@ -482,7 +482,8 @@ function catFromText(t){
  const s=normH(t);if(!s)return null;
  if(/পরিচালনা|managing|management/.test(s))return 'managing';
  if(/গভর্নিং|গভর্ণিং|governing/.test(s))return 'governing';
- if(/উপদেষ্টা|পৃষ্ঠপোষক|advisory|patron/.test(s))return 'advisory';
+ if(/পৃষ্ঠপোষক|patron/.test(s))return 'patron';
+ if(/উপদেষ্টা|advisory/.test(s))return 'advisory';
  if(/শিক্ষক|teacher|faculty/.test(s))return 'teacher';
  if(/কর্মচারী|কর্মকর্তা|staff|employee/.test(s))return 'staff';
  return null;
@@ -597,9 +598,9 @@ async function initCards(){
   const {data,error}=await db.from('site_cards').select('*').eq('kind',kind);
   if(error){console.warn('site_cards unavailable (run supabase/features.sql):',error.message);continue} // keep static fallback
   await adminP;
-  cardState[kind]={rows:data||[],order:'desc'};
+  cardState[kind]={rows:data||[],order:'asc'};
   const bar=document.createElement('div');bar.className='gx-cardbar';
-  bar.innerHTML=`<label>তারিখ অনুযায়ী সাজান <select data-sort><option value="desc">নতুন আগে (ডিফল্ট)</option><option value="asc">পুরোনো আগে</option></select></label>${admin?`<button type="button" class="gx-btn primary" data-cadd>＋ নতুন ${esc(CARDS[kind].label)}</button>`:''}`;
+  bar.innerHTML=`<label>তারিখ অনুযায়ী সাজান <select data-sort><option value="asc" selected>পুরোনো আগে (ডিফল্ট)</option><option value="desc">নতুন আগে</option></select></label>${admin?`<button type="button" class="gx-btn primary" data-cadd>＋ নতুন ${esc(CARDS[kind].label)}</button>`:''}`;
   box.before(bar);
   $('[data-sort]',bar).onchange=e=>{cardState[kind].order=e.target.value;drawCards(kind)};
   if(admin)$('[data-cadd]',bar).onclick=()=>openCardEditor(kind,null);
@@ -610,7 +611,13 @@ async function initCards(){
    const f=e.target.closest('[data-card]');if(!f)return;
    clearTimeout(timer);timer=setTimeout(()=>{const r=cardState[kind].rows.find(x=>x.id===f.dataset.card);if(r?.image_url)lightbox(r.image_url,r.title)},admin?260:0);
   });
-  if(admin)box.addEventListener('dblclick',e=>{const f=e.target.closest('[data-card]');if(!f)return;clearTimeout(timer);e.preventDefault();e.stopPropagation();$$('.gx-light').forEach(m=>m.remove());openCardMenu(kind,f.dataset.card)},true);
+  if(admin){
+   let holdTimer=null,held=false;
+   box.addEventListener('pointerdown',e=>{const f=e.target.closest('[data-card]');if(!f||e.target.closest('button'))return;held=false;holdTimer=setTimeout(()=>{held=true;clearTimeout(timer);$$('.gx-light').forEach(m=>m.remove());openCardMenu(kind,f.dataset.card)},600)});
+   ['pointerup','pointercancel','pointerleave'].forEach(ev=>box.addEventListener(ev,()=>clearTimeout(holdTimer)));
+   box.addEventListener('click',e=>{if(held){e.preventDefault();e.stopPropagation();held=false}},true);
+   box.addEventListener('dblclick',e=>{const f=e.target.closest('[data-card]');if(!f)return;clearTimeout(timer);e.preventDefault();e.stopPropagation();$$('.gx-light').forEach(m=>m.remove());openCardMenu(kind,f.dataset.card)},true);
+  }
   box.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=e.target.closest('[data-card]');const r=f&&cardState[kind].rows.find(x=>x.id===f.dataset.card);if(r?.image_url)lightbox(r.image_url,r.title)}});
  }
 }
@@ -626,13 +633,13 @@ function openCardMenu(kind,id){
  };
 }
 function openCardEditor(kind,r){
- const isNew=!r;const row=r?{...r}:{kind,title:'',description:'',image_url:'',image_crop:{},card_date:new Date().toISOString().slice(0,10)};
+ const isNew=!r;const row=r?{...r}:{kind,title:'',description:'',image_url:'',image_crop:{},card_date:''};
  const uploaded=[],toDelete=[];let busy=false;
  const d=dlg(`${CARDS[kind].label} — ${isNew?'নতুন যোগ':'সম্পাদনা'}`,'',{foot:`${isNew?'':'<button type="button" class="gx-btn danger" data-del>মুছুন</button>'}<button type="button" class="gx-btn" data-cancel>বাতিল</button><button type="button" class="gx-btn primary" data-save>সংরক্ষণ</button>`});
  const draw=()=>{d.body.innerHTML=`<div class="gx-field"><span>ছবি</span><div class="gx-row"><div class="gx-thumb" style="aspect-ratio:4/3;width:180px">${row.image_url?cimg(row.image_url,row.image_crop,''):'<small>ছবি নেই</small>'}</div><div class="gx-col"><button type="button" class="gx-btn" data-img>${row.image_url?'ছবি প্রতিস্থাপন':'ছবি আপলোড'}</button>${row.image_url?'<button type="button" class="gx-btn" data-recrop>Crop/Position</button><button type="button" class="gx-btn danger" data-imgdel>ছবি মুছুন</button>':''}</div></div></div>
   <label class="gx-field">শিরোনাম *<input data-f="title" value="${esc(row.title)}" maxlength="200"></label>
   <label class="gx-field">বিবরণ<textarea data-f="description" rows="4">${esc(row.description)}</textarea></label>
-  <label class="gx-field">তারিখ<input type="date" data-f="card_date" value="${esc(row.card_date||'')}"></label>`};
+  <label class="gx-field">${kind==='memory'?'স্মৃতির তারিখ *':'তারিখ'}<input type="date" data-f="card_date" value="${esc(row.card_date||'')}" ${kind==='memory'?'required':''}></label>`};
  const sync=()=>$$('[data-f]',d.body).forEach(i=>{row[i.dataset.f]=i.value});
  d.body.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t||busy)return;sync();
@@ -645,6 +652,8 @@ function openCardEditor(kind,r){
  d.$('[data-cancel]').onclick=async()=>{await removeFiles(uploaded);d.close()};
  d.$('[data-save]').onclick=async e=>{
   if(busy)return;sync();if(!String(row.title).trim()){d.status('শিরোনাম আবশ্যক।',true);return}
+  if(!row.image_url){d.status('কার্ডের জন্য একটি ছবি আপলোড করুন।',true);return}
+  if(kind==='memory'&&!row.card_date){d.status('স্মৃতির তারিখ ক্যালেন্ডার থেকে নির্বাচন করুন।',true);return}
   lockBtn(e.target,true);d.status('সংরক্ষণ হচ্ছে…');
   const payload={kind,title:row.title.trim(),description:row.description||'',image_url:row.image_url||null,image_crop:row.image_crop||{},card_date:row.card_date||null,updated_at:new Date().toISOString()};
   const q=isNew?db.from('site_cards').insert(payload).select().single():db.from('site_cards').update(payload).eq('id',r.id).select().single();

@@ -11,7 +11,7 @@ A minimal, responsive, single-page college website for Giasuddin Islamic Model C
 - Prospectus-derived college history, monogram explanation, admission document list, subject groups, institutional rules and source notes.
 - 2012–2025 HSC candidates, pass-rate and GPA-5 charts from prospectus page 21.
 - Supabase-backed public gallery with captions, photo dates, search/year filtering and image viewer.
-- Hidden admin route: `gimc-portal-9c41e7.html` (not linked in public navigation; `noindex`).
+- Redesigned Admin Studio at `gimc-portal-9c41e7.html` (not linked in public navigation; `noindex`), with a fresh credential prompt on every visit and Super Admin-only access.
 - `gallery_admin` role limited by RLS to gallery management; `super_admin` has full management permissions.
 - Super Admin hero media upload (no application MIME allow-list) and notice editor.
 - Supabase SQL, GitHub Pages workflow, migration report, setup guide and test report.
@@ -64,3 +64,7 @@ Super Admin পোর্টালের “হোমপেজের চলমা
 
 ## Feature update (Dec 2026)
 Hero slideshow with per-device crop, chairman/principal profile pages, Excel staff import, memory/facility cards with date sort, and managed college music. Run `supabase/features.sql` once, then see `FEATURES-GUIDE-BN.md`.
+
+
+### Committee text migration
+Run `supabase/committee-seed-from-pdf.sql` after `supabase/features.sql` to add the text-only advisory, governing-body and patron committee records transcribed from the supplied PDF pages 1–2. No committee photographs are imported.

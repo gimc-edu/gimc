@@ -39,7 +39,9 @@ The admin login is intentionally absent from public navigation and search indexi
 
 `/gimc-portal-9c41e7.html`
 
-The obscure URL is not a security boundary. Supabase Auth and RLS enforce access. Do not rely on hiding the route as the security mechanism.
+The obscure URL is not a security boundary. Supabase Auth and RLS enforce access. Do not rely on hiding the route as the security mechanism. The Admin Studio asks for credentials on every fresh visit and accepts only `super_admin`. Enable Supabase MFA for stronger account protection.
+
+After running `supabase/features.sql`, run `supabase/committee-seed-from-pdf.sql` to add the text-only committee names transcribed from the supplied PDF pages 1–2.
 
 ## 4. Media rules
 
