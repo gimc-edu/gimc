@@ -22,14 +22,13 @@ loginForm.addEventListener('submit',async e=>{
   if(error)throw error;
   const {data:profile,error:profileError}=await db.from('profiles').select('id,email,role').eq('id',data.user.id).single();
   if(profileError)throw profileError;
-  if(profile.role!=='super_admin'){await db.auth.signOut();throw new Error('এই অ্যাকাউন্টে Super Admin অনুমতি নেই।')}
+  if(profile.role==='gallery_admin'){location.replace('gallery.html?gallery_admin=1');return}
+  if(profile.role!=='super_admin'){await db.auth.signOut();throw new Error('এই অ্যাকাউন্টে Admin অনুমতি নেই।')}
   showDashboard(data.user);
  }catch(err){say(err.message||'লগইন করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।')}
  finally{button.disabled=false;button.querySelector('span').textContent='নিরাপদে প্রবেশ করুন'}
 });
 $('#logout').addEventListener('click',async()=>{await db.auth.signOut();dashboard.hidden=true;loginShell.hidden=false;loginForm.reset();say('আপনি নিরাপদে লগআউট করেছেন।')});
-// Every fresh visit to this hidden portal starts at the sign-in screen, even if a previous browser session exists.
 (async()=>{try{await db.auth.signOut()}catch(e){console.warn('Could not clear previous admin session',e)}finally{portalReady=true;loginForm.querySelector('button').disabled=false}})();
-// Keep the active navigation item aligned with the section currently in view.
 const navLinks=[...document.querySelectorAll('.side-nav a')];if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id))}}),{rootMargin:'-25% 0px -65% 0px'});['overview','website','people','media','settings'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)})}
 })();
