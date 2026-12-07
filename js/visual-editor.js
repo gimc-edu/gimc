@@ -5,7 +5,7 @@ const db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
 const page=location.pathname.split('/').pop()||'index.html';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const state={user:null,active:true,texts:{},images:{},busy:false};
+const state={user:null,role:null,active:true,texts:{},images:{},busy:false};
 const style=document.createElement('style');
 style.textContent=`
 #gimc-visual-toolbar{position:fixed;z-index:99990;top:10px;right:10px;left:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#123f31;color:#fff;border-radius:12px;box-shadow:0 8px 30px #0003;font:600 13px/1.4 system-ui,sans-serif}
@@ -72,10 +72,10 @@ function applySaved(){
 function makeToolbar(){
  if($('#gimc-visual-toolbar'))return;
  const bar=document.createElement('div');bar.id='gimc-visual-toolbar';
- bar.innerHTML='<span class="gimc-ve-brand">GIMC · SUPER ADMIN</span><button type="button" id="gimc-ve-toggle">Edit Mode: ON</button><button type="button" id="gimc-ve-add" hidden>+ নতুন গ্যালারি ছবি</button><button type="button" id="gimc-ve-logout">Logout</button><span id="gimc-ve-status" role="status">সম্পাদনা চালু আছে</span>';
+ bar.innerHTML='<span class="gimc-ve-brand">GIMC · '+(state.role==='gallery_admin'?'GALLERY ADMIN':'SUPER ADMIN')+'</span><button type="button" id="gimc-ve-toggle">Edit Mode: ON</button><button type="button" id="gimc-ve-add" hidden>+ নতুন গ্যালারি ছবি</button><button type="button" id="gimc-ve-logout">Logout</button><span id="gimc-ve-status" role="status">সম্পাদনা চালু আছে</span>';
  document.body.append(bar);
  $('#gimc-ve-toggle').addEventListener('click',()=>{state.active=!state.active;document.body.classList.toggle('gimc-editing',state.active);$('#gimc-ve-toggle').textContent='Edit Mode: '+(state.active?'ON':'OFF');status(state.active?'লেখায় ডাবল ক্লিক বা ছবিতে ক্লিক করুন':'সম্পাদনা বন্ধ')});
- $('#gimc-ve-logout').addEventListener('click',async()=>{await db.auth.signOut();location.href='index.html'});
+ $('#gimc-ve-logout').addEventListener('click',async()=>{await db.auth.signOut();location.href=state.role==='gallery_admin'?'gimc-portal-9c41e7.html':'index.html'});
  if(page==='gallery.html'){$('#gimc-ve-add').hidden=false;$('#gimc-ve-add').addEventListener('click',addGalleryPhoto)}
  document.body.classList.add('gimc-editing');
 }
@@ -185,7 +185,7 @@ async function addGalleryPhoto(){
 }
 function bindEditing(){
  document.addEventListener('dblclick',e=>{
-  if(!state.active||e.target.closest('#gimc-visual-toolbar,#gimc-ve-modal,[data-managed],.gx-modal'))return;
+  if(state.role==='gallery_admin'||!state.active||e.target.closest('#gimc-visual-toolbar,#gimc-ve-modal,[data-managed],.gx-modal'))return;
   const el=e.target.closest('h1,h2,h3,h4,h5,h6,p,li,figcaption,blockquote,td,th,label,small,b,strong,em,span,a,button')||(e.target.nodeType===1&&!e.target.children.length&&e.target.textContent.trim()?e.target:null);
   if(!el||el.closest('nav,script,style,input,textarea,select,footer .developer-credit,[data-managed],.gx-modal,.gx-fab'))return;
   if(el.closest('#gimc-visual-toolbar'))return;
@@ -201,18 +201,22 @@ function bindEditing(){
  },true);
  document.addEventListener('click',e=>{
   if(!state.active||e.target.closest('#gimc-visual-toolbar,#gimc-ve-modal'))return;
-  const img=e.target.closest('img');if(!img||img.closest('[data-managed],.gx-modal,.hero-media'))return;
+  const img=e.target.closest('img');if(!img||img.closest('[data-managed],.gx-modal,.hero-media'))return;if(state.role==='gallery_admin'&&!img.closest('.gallery-item'))return;
   e.preventDefault();e.stopImmediatePropagation();openImageModal(img);
  },true);
 }
 async function init(){
  const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user)return;
  const {data:profile,error}=await db.from('profiles').select('role').eq('id',user.id).maybeSingle();
- if(error||profile?.role!=='super_admin')return;
- state.user=user;
- const {data}=await db.from('site_content').select('content_value').eq('content_key',key).maybeSingle();
- state.texts=data?.content_value?.texts||{};state.images=data?.content_value?.images||{};
- applySaved();makeToolbar();makeModal();bindEditing();
+ if(error||!['super_admin','gallery_admin'].includes(profile?.role))return;
+ if(profile.role==='gallery_admin'&&page!=='gallery.html')return;
+ state.user=user;state.role=profile.role;
+ if(state.role==='super_admin'){
+  const {data}=await db.from('site_content').select('content_value').eq('content_key',key).maybeSingle();
+  state.texts=data?.content_value?.texts||{};state.images=data?.content_value?.images||{};
+  applySaved();
+ }
+ makeToolbar();makeModal();bindEditing();
  db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')$('#gimc-visual-toolbar')?.remove()});
 }
 init().catch(e=>console.error('GIMC visual editor:',e));
