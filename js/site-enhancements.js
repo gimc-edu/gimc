@@ -95,7 +95,7 @@ function initMotion(){
  if(!reduce&&'IntersectionObserver'in window){document.documentElement.classList.add('gimc-motion-ready');const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}}),{threshold:.08});reveal.forEach(el=>io.observe(el))}
  else reveal.forEach(el=>el.classList.add('is-visible'));
  if(reduce||!matchMedia('(pointer:fine)').matches)return;
- document.querySelectorAll('.home-stat,.home-pillar,.info-grid>a').forEach(card=>{
+ document.querySelectorAll('.home-stat,.home-pillar,.info-grid>a,.club-link-card,.gallery-item,.person-card,.gx-card,.chart-card,.org-node').forEach(card=>{
   card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;card.style.setProperty('--rx',((.5-y)*5).toFixed(2)+'deg');card.style.setProperty('--ry',((x-.5)*7).toFixed(2)+'deg')});
   card.addEventListener('pointerleave',()=>{card.style.removeProperty('--rx');card.style.removeProperty('--ry')});
  });
