@@ -251,7 +251,7 @@ function openHeroEditor(){
 /* ═════════════════════ 2. CHAIRMAN / PRINCIPAL ═════════════════════ */
 const LEADERS={
  chairman:{key:'leader_chairman',page:'chairman.html',name:'বীর মুক্তিযোদ্ধা মুহাম্মদ গিয়াসউদ্দিন',role:'প্রতিষ্ঠাতা ও চেয়ারম্যান',eyebrow:'প্রতিষ্ঠাতা ও চেয়ারম্যানের বাণী',bio:'',msg:''},
- principal:{key:'leader_principal',page:'principal.html',name:'মীর মোহাম্মদ মোসাদ্দেক হোসেন',role:'উপাধ্যক্ষ',eyebrow:'উপাধ্যক্ষের বাণী',bio:'',msg:PRINCIPAL_MSG}
+ principal:{key:'leader_principal',page:'principal.html',name:'মীর মোহাম্মদ মোসাদ্দেক হোসেন',role:'অধ্যক্ষ',eyebrow:'অধ্যক্ষের বাণী',bio:'',msg:PRINCIPAL_MSG}
 };
 let leaderData={};
 function leaderOf(role,c){
@@ -582,13 +582,21 @@ function sortCards(rows,order){
  });
 }
 function cardHtml(r){
- const img=r.image_url?`<span class="cimg gx-cardimg">${`<img src="${esc(r.image_url)}" alt="${esc(r.title)}" loading="lazy" style="${cropCss(r.image_crop)}">`}</span>`:'<span class="cimg gx-cardimg ph"><span>ছবি নেই</span></span>';
+ const img=r.image_url?`<span class="cimg gx-cardimg">${`<img data-card-image src="${esc(r.image_url)}" alt="${esc(r.title)}" loading="lazy" decoding="async" style="${cropCss(r.image_crop)}">`}</span>`:'<span class="cimg gx-cardimg ph"><span>ছবি নেই</span></span>';
  return `<figure class="gx-card" data-card="${r.id}" tabindex="0">${img}<figcaption><b>${esc(r.title||'শিরোনামহীন')}</b>${r.card_date?`<small class="gx-date">📅 ${esc(bnDate(r.card_date))}</small>`:''}${r.description?`<p>${esc(r.description)}</p>`:''}</figcaption>${admin?`<button type="button" class="gx-edit-btn sm" data-cmenu="${r.id}" aria-label="Edit/Delete">⋯</button>`:''}</figure>`;
 }
 function drawCards(kind){
  const st=cardState[kind],box=$(CARDS[kind].sel);if(!box)return;
  const rows=sortCards(st.rows,st.order);
  box.innerHTML=rows.length?rows.map(cardHtml).join(''):'<p class="muted">কোনো কার্ড নেই।</p>';
+ box.querySelectorAll('img[data-card-image]').forEach((img,i)=>{
+  img.loading=i<4?'eager':'lazy';
+  if(i<4)img.fetchPriority='high';
+  img.addEventListener('error',()=>{
+   if(!img.dataset.retry){img.dataset.retry='1';try{const u=new URL(img.src);u.searchParams.set('gimc_retry',String(Date.now()));img.src=u.href;return}catch{}}
+   const wrap=img.closest('.cimg');if(wrap){wrap.classList.add('ph');wrap.textContent='ছবি সাময়িকভাবে লোড হয়নি'}
+  });
+ });
  box.dataset.managed='1';
 }
 async function initCards(){
