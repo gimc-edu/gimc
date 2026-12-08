@@ -60,12 +60,12 @@ const pools={
   {id:'30:22',ar:'وَمِنْ آيَاتِهِ خَلْقُ السَّمَاوَاتِ وَالْأَرْضِ',bn:'তাঁর নিদর্শনগুলোর মধ্যে রয়েছে আকাশমণ্ডলী ও পৃথিবীর সৃষ্টি।',ref:'সূরা আর-রূম, ৩০:২২ (আয়াতের অংশ)'}
  ]
 };
-const pageTopics={index:'knowledge',academics:'knowledge',admissions:'effort',administration:'trust',clubs:'teamwork',contact:'good_speech',gallery:'good_deeds',music:'remembrance',notices:'verification',photography-club:'reflection',science-club:'knowledge',results:'effort'};
+const pageTopics={index:'knowledge',academics:'knowledge',admissions:'effort',administration:'trust',clubs:'teamwork',contact:'good_speech',gallery:'good_deeds',music:'remembrance',notices:'verification','photography-club':'reflection','science-club':'knowledge',results:'effort'};
 const aboutTopics=['good_deeds','teamwork','effort','fairness','trust','trust','patience','knowledge','fairness'];
 const shuffle=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
 const mem={};
 function nextVerse(topic){
- const pool=pools[topic]||pools.knowledge,key='gimc-quran-v2:'+topic;let state;
+ const pool=pools[topic]||pools.good_deeds,key='gimc-quran-v2:'+topic;let state;
  try{state=JSON.parse(localStorage.getItem(key)||'null')}catch{}
  if(!state||!Array.isArray(state.remaining)||state.remaining.some(id=>!pool.some(v=>v.id===id)))state={remaining:[],last:null};
  if(!state.remaining.length){state.remaining=shuffle(pool.map(v=>v.id));if(state.remaining.length>1&&state.remaining[0]===state.last)[state.remaining[0],state.remaining[1]]=[state.remaining[1],state.remaining[0]]}
@@ -87,7 +87,7 @@ function paint(block,verse){
 function initVerses(){
  const page=(location.pathname.split('/').pop()||'index.html').replace(/\.html?$/,'');
  const blocks=[...document.querySelectorAll('.verse-box,.verse-inline')];if(!blocks.length)return;
- blocks.forEach((block,i)=>{const topic=block.dataset.verseTopic||(page==='about'?(aboutTopics[i]||'ethics'):(pageTopics[page]||'ethics'));block.dataset.verseTopic=topic;paint(block,nextVerse(topic))});
+ blocks.forEach((block,i)=>{const topic=block.dataset.verseTopic||(page==='about'?(aboutTopics[i]||'ethics'):(pageTopics[page]||'good_deeds'));block.dataset.verseTopic=topic;paint(block,nextVerse(topic))});
 }
 function initMotion(){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
