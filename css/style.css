@@ -180,3 +180,10 @@ body{background-color:var(--paper);background-image:radial-gradient(circle at 1p
 @media(max-width:850px){.home-intro-grid{grid-template-columns:1fr}.home-stats{max-width:680px}.home-pillar-grid{grid-template-columns:1fr 1fr}.home-leadership .leadership-messages{grid-template-columns:1fr}}
 @media(max-width:560px){.home-pillar-grid{grid-template-columns:1fr}.home-pillar{min-height:0}.home-cta-inner{align-items:flex-start;flex-direction:column}.home-stat{min-height:112px;padding:14px}.home-actions{gap:12px}.home-leadership .message-card{padding:14px}}
 @media(prefers-reduced-motion:reduce){.gimc-motion-ready [data-reveal],.home-stat,.home-pillar,.info-grid>a,.home-leadership .message-card,.verse-inline,.verse-box{transition:none!important;transform:none!important;opacity:1!important}}
+
+/* Consistent micro-interactions across the public site. */
+.club-link-card,.gallery-item,.person-card,.org-node,.chart-card,.gx-card,.notice-card,.message-card{transform-style:preserve-3d;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.club-link-card:hover,.gallery-item:hover,.person-card:hover,.org-node:hover,.chart-card:hover,.gx-card:hover,.notice-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #123d2818}
+.gallery-item img,.gx-card img,.club-link-card img{transition:transform .35s ease}
+.gallery-item:hover img,.gx-card:hover img,.club-link-card:hover img{transform:scale(1.025)}
+@media(prefers-reduced-motion:reduce){.club-link-card,.gallery-item,.person-card,.org-node,.chart-card,.gx-card,.notice-card,.message-card,.gallery-item img,.gx-card img,.club-link-card img{transition:none!important;transform:none!important}}
